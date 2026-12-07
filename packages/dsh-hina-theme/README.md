@@ -156,6 +156,23 @@ Then adjust `--hina-sky-position` so the subject sits where you want it.
 
 ## Install
 
+**npm (recommended)**
+
+```sh
+dsh plugin --profile desktop add dsh-hina-theme
+```
+
+Or paste the package name `dsh-hina-theme` into **Settings → Plugins → Add plugin**.
+Package page: <https://www.npmjs.com/package/dsh-hina-theme>
+
+**GitHub release**
+
+```text
+https://github.com/xzh123456-cmd/dsh-hina-plugins/releases/latest/download/dsh-hina-theme.tgz
+```
+
+**Manual, from a checkout**
+
 The plugin is a local DSH bundle. To install it into the `desktop` profile:
 
 1. Copy this folder into the profile's `node_modules`:
@@ -168,7 +185,7 @@ The plugin is a local DSH bundle. To install it into the `desktop` profile:
 
    ```json
    {
-     "dependencies": { "dsh-hina-theme": "1.7.0" },
+     "dependencies": { "dsh-hina-theme": "1.7.1" },
      "dsh": { "profile": { "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-hina-theme"] } }
    }
    ```

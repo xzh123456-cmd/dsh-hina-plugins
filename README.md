@@ -19,21 +19,32 @@
 
 两个插件都只依赖 DSH 自身，没有第三方运行时依赖；`lib/client.js` 已是构建产物，装完即可用。
 
-桌面端（Windows / macOS 客户端）：
-
-1. 打开 **设置 → 插件 → 添加插件**
-2. 粘贴对应包的发布附件地址，例如
-   `https://github.com/xzh123456-cmd/dsh-hina-plugins/releases/latest/download/dsh-hina-theme.tgz`
-3. 装上后**完全退出 DSH 再启动**（客户端 bundle 只在启动时载入，刷新页面不会重新读取）
-
-命令行：
+**方式一：npm（推荐）**
 
 ```sh
-dsh plugin --profile desktop add https://github.com/xzh123456-cmd/dsh-hina-plugins/releases/latest/download/dsh-hina-theme.tgz
-dsh plugin --profile desktop add https://github.com/xzh123456-cmd/dsh-hina-plugins/releases/latest/download/dsh-hina-pet.tgz
+dsh plugin --profile desktop add dsh-hina-theme
+dsh plugin --profile desktop add dsh-hina-pet
 ```
 
-`--profile` 换成你客户端实际使用的 profile。桌宠的「背景音乐」开关控制的是主题插件里的音乐，两个都装才有声音。
+「设置 → 插件 → 添加插件」里直接填包名 `dsh-hina-theme` / `dsh-hina-pet` 也可以。
+包页：<https://www.npmjs.com/package/dsh-hina-theme> · <https://www.npmjs.com/package/dsh-hina-pet>
+
+**方式二：GitHub Release 附件**
+
+「设置 → 插件 → 添加插件」，粘贴对应包的附件地址：
+
+```text
+https://github.com/xzh123456-cmd/dsh-hina-plugins/releases/latest/download/dsh-hina-theme.tgz
+https://github.com/xzh123456-cmd/dsh-hina-plugins/releases/latest/download/dsh-hina-pet.tgz
+```
+
+**方式三：手动装进 profile**
+
+把包解压到 `<profile>\node_modules\<包名>\`，并在 profile 的 `package.json` 里同时登记
+`dependencies` 与 `dsh.profile.bundles`，步骤见各包 README 的 Install 一节。
+
+装完都需**完全退出 DSH 再启动**——客户端 bundle 只在启动时载入，刷新页面不会重新读取。
+`--profile` 换成客户端实际使用的 profile。桌宠的「背景音乐」开关控制的是主题插件里的音乐，两个都装才有声音。
 
 ## 目录
 

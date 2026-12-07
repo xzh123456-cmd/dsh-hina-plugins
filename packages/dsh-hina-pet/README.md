@@ -35,6 +35,24 @@ tools/make_icon.py     从视频帧生成 assets/icon.png
 tools/install.py       装进 profile
 ```
 
+## 安装
+
+推荐直接用 npm 包：
+
+```sh
+dsh plugin --profile desktop add dsh-hina-pet
+```
+
+也可以在「设置 → 插件 → 添加插件」里填包名 `dsh-hina-pet`，或用 GitHub Release 的附件：
+
+```text
+https://github.com/xzh123456-cmd/dsh-hina-plugins/releases/latest/download/dsh-hina-pet.tgz
+```
+
+包页：<https://www.npmjs.com/package/dsh-hina-pet>
+
+装完要**完全退出 DSH 再启动**：客户端 bundle 只在启动时载入，页面刷新不会重新读取。
+
 ## 构建与安装
 
 ```powershell

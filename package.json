@@ -1,0 +1,19 @@
+{
+  "name": "dsh-hina-plugins",
+  "private": true,
+  "version": "1.7.1",
+  "description": "Sorasaki Hina theme and desk pet plugins for DeepSeek Harness (dsh).",
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "hina",
+    "blue-archive",
+    "theme",
+    "desktop-pet"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xzh123456-cmd/dsh-hina-plugins.git"
+  }
+}

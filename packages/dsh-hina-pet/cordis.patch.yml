@@ -1,0 +1,17 @@
+# ============================================================================
+# dsh-hina-pet - bundle patch
+# ============================================================================
+#
+# The pet lives entirely in the browser half (lib/client.js). The host entry is
+# a no-op; composing it into the profile is what makes the module system treat
+# this package as a browser plugin and serve /plugins/dsh-hina-pet/client.js.
+#
+# Contract notes:
+#   - the `id:` line carries no trailing comment;
+#   - id is globally unique and equals the package name;
+#   - `name: 'dsh-hina-pet'` resolves the package entry (lib/index.js).
+# ============================================================================
+
+- insert:
+    - id: dsh-hina-pet
+      name: 'dsh-hina-pet'

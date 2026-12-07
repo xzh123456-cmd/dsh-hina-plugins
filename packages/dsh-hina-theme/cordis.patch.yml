@@ -1,0 +1,18 @@
+# ============================================================================
+# dsh-hina-theme — bundle patch
+# ============================================================================
+#
+# Composed after every bundle layer. The entry loads this package's host half
+# (lib/index.js, a no-op) so that the module system also scans the package as a
+# browser plugin and serves /plugins/dsh-hina-theme/client.js — that client half
+# applies the palette through the `theme` service.
+#
+# Contract notes:
+#   - the `id:` line carries no trailing comment (submission tooling greps it);
+#   - id is globally unique and equals the package name;
+#   - `name: 'dsh-hina-theme'` resolves the package entry (lib/index.js).
+# ============================================================================
+
+- insert:
+    - id: dsh-hina-theme
+      name: 'dsh-hina-theme'

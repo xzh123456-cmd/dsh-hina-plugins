@@ -1,0 +1,54 @@
+{
+  "name": "dsh-hina-theme",
+  "version": "1.7.1",
+  "description": "空崎日奈 · Gehenna Violet —— 给 DeepSeek Harness 的日奈主题：薰衣草瓷感半透表面、梅墨正文、紫罗兰点缀，日奈的壁纸在界面后面缓慢漂移。",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "assets/icon.png",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./assets/*": "./lib/assets/*",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "lib/assets",
+    "locale",
+    "assets",
+    "cordis.patch.yml",
+    "README.md",
+    "DETAIL.md",
+    "DETAIL.zh.md"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "theme",
+    "hina",
+    "blue-archive"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme"
+      ],
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "author": "xzh123456-cmd",
+  "homepage": "https://github.com/xzh123456-cmd/dsh-hina-plugins/tree/main/packages/dsh-hina-theme#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xzh123456-cmd/dsh-hina-plugins.git",
+    "directory": "packages/dsh-hina-theme"
+  },
+  "bugs": {
+    "url": "https://github.com/xzh123456-cmd/dsh-hina-plugins/issues"
+  }
+}

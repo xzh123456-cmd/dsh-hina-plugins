@@ -15,7 +15,11 @@ const ROOT = path.resolve(__dirname, '..')
 const TEMPLATE = path.join(ROOT, 'tools', 'client-template.js')
 const OUT = path.join(ROOT, 'lib', 'client.js')
 
-const VIDEO = ['__VIDEO_IDLE__', 'idle.webm']
+const CLIPS = [
+	['__VIDEO_IDLE__', 'idle.webm'],
+	['__VIDEO_PICKUP__', 'pickup.webm'],
+	['__VIDEO_REST__', 'rest.webm'],
+]
 
 /* Voice banks: idle chatter, happy reactions, sleepy lines. */
 const BANKS = {
@@ -32,6 +36,12 @@ const BANKS = {
 
 const PLACEHOLDER = { talk: '__VOICE_TALK__', happy: '__VOICE_HAPPY__', tired: '__VOICE_TIRED__' }
 
+/* Minigame audio: hit feedback + looping theme. */
+const SFX = [
+	['__AUDIO_HIT__', 'game-hit.ogg'],
+	['__AUDIO_GAME_BGM__', 'game-bgm.ogg'],
+]
+
 function dataUrl(name) {
 	const file = path.join(ROOT, 'lib', 'assets', 'voice', name)
 	const bytes = fs.readFileSync(file)
@@ -41,8 +51,12 @@ function dataUrl(name) {
 
 let source = fs.readFileSync(TEMPLATE, 'utf8')
 
-if (!source.includes(VIDEO[0])) throw new Error(`client-build: template has no ${VIDEO[0]} placeholder`)
-source = source.replace(VIDEO[0], () => fs.readFileSync(path.join(ROOT, 'lib', 'assets', VIDEO[1])).toString('base64'))
+for (const [placeholder, file] of CLIPS) {
+	if (!source.includes(placeholder)) throw new Error(`client-build: template has no ${placeholder} placeholder`)
+	source = source.replace(placeholder, () =>
+		fs.readFileSync(path.join(ROOT, 'lib', 'assets', file)).toString('base64'),
+	)
+}
 
 let bytes = 0
 for (const [bank, files] of Object.entries(BANKS)) {
@@ -55,6 +69,12 @@ for (const [bank, files] of Object.entries(BANKS)) {
 	source = source.replace(placeholder, () => `[\n\t\t\t${urls.map((url) => `'${url}'`).join(',\n\t\t\t')},\n\t\t]`)
 }
 
+for (const [placeholder, file] of SFX) {
+	if (!source.includes(placeholder)) throw new Error(`client-build: template has no ${placeholder} placeholder`)
+	bytes += fs.statSync(path.join(ROOT, 'lib', 'assets', 'voice', file)).size
+	source = source.replace(placeholder, () => dataUrl(file))
+}
+
 if (/__[A-Z_]+__/.test(source)) throw new Error('client-build: an unreplaced placeholder survived')
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true })
@@ -62,5 +82,11 @@ fs.writeFileSync(OUT, source, 'utf8')
 
 const talk = BANKS.talk.map((file) => `${file} ${fs.statSync(path.join(ROOT, 'lib', 'assets', 'voice', file)).size}`)
 console.log(`wrote lib/client.js ${Buffer.byteLength(source)} bytes`)
-console.log(`video  idle.webm ${fs.statSync(path.join(ROOT, 'lib', 'assets', VIDEO[1])).size}`)
-console.log(`voice  ${Object.keys(BANKS).map((bank) => `${bank}×${BANKS[bank].length}`).join(' ')}  total ${bytes}`)
+for (const [, file] of CLIPS) {
+	console.log(`video  ${file} ${fs.statSync(path.join(ROOT, 'lib', 'assets', file)).size}`)
+}
+console.log(`voice  ${Object.keys(BANKS).map((bank) => `${bank}×${BANKS[bank].length}`).join(' ')}`)
+for (const [, file] of SFX) {
+	console.log(`sfx    ${file} ${fs.statSync(path.join(ROOT, 'lib', 'assets', 'voice', file)).size}`)
+}
+console.log(`audio total ${bytes}`)

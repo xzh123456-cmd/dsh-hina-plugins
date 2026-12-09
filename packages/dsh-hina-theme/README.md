@@ -270,10 +270,20 @@ their rights holders.
 MIT for the plugin code; the wallpaper keeps its author's rights.
 ## 背景音乐
 
-进站会循环播放 `lib/assets/hina-bgm.ogg`（1 分 39 秒，循环、淡入）。开关挂在
-**桌宠的右键菜单**里：「关掉音乐 / 打开音乐」，两秒内淡出淡入，不用重启。
+进站会循环播放歌单里的第一首（`lib/assets/hina-bgm.ogg`，1 分 39 秒）。开关和切歌都在
+**桌宠的右键菜单**里：「关掉音乐 / 打开音乐」即时淡出淡入，「切歌」在两首之间轮换，都不用重启。
 
-- 状态存在 `localStorage['dsh-hina-theme:bgm']`（`on` / `off`），重启后保持；
-- 主题插件把开关暴露成 `window.__dshHinaBgm = { enabled, setEnabled(bool), toggle() }`，
-  并监听 `dsh-hina-bgm` 事件（`detail: { enabled }`），所以别的插件也能控制；
+歌单：
+
+| 序号 | 文件 | 时长 |
+| --- | --- | --- |
+| 1 | `lib/assets/hina-bgm.ogg` | 1:39 |
+| 2 | `lib/assets/hina-bgm-2.ogg` | 1:30 |
+
+两首都由 `tools/build-tokens.cjs` 以 base64 内联进 `lib/client.js`（`__AUDIO_BGM_1__` / `__AUDIO_BGM_2__`），因为宿主资源路由只发图片。
+加歌：往 `lib/assets/` 放 ogg、在 `VOICES.bgm` 里加一行、重建即可。
+
+- 状态存在 `localStorage['dsh-hina-theme:bgm']`（`on` / `off`），当前曲目存在 `localStorage['dsh-hina-theme:bgm-track']`，重启后都保持；
+- 主题插件把开关暴露成 `window.__dshHinaBgm = { enabled, track, tracks, setEnabled(bool), toggle(), next(), setTrack(i) }`，
+  并监听 `dsh-hina-bgm`（`detail: { enabled }`）与 `dsh-hina-bgm-track`（`detail: { delta }` 或 `{ index }`），所以别的插件也能控制；
 - 音量用 `--hina-bgm-volume` 调，默认 `0.35`。

@@ -340,7 +340,8 @@ const bundle = template
   .replace('__AUDIO_NEW__', () => readVoice('hina-new-session.ogg'))
   .replace('__AUDIO_SEND__', () => readVoice('hina-send.ogg'))
   .replace('__AUDIO_CLOSE__', () => readVoice('hina-close.ogg'))
-  .replace('__AUDIO_BGM__', () => readVoice('hina-bgm.ogg'))
+  .replace('__AUDIO_BGM_1__', () => readVoice('hina-bgm.ogg'))
+  .replace('__AUDIO_BGM_2__', () => readVoice('hina-bgm-2.ogg'))
 fs.writeFileSync(path.join(ROOT, 'lib', 'client.js'), bundle)
 
 // verification data for the preview renderer

@@ -1,7 +1,6 @@
 {
   "name": "dsh-hina-plugins",
   "private": true,
-  "version": "1.7.1",
   "description": "Sorasaki Hina theme and desk pet plugins for DeepSeek Harness (dsh).",
   "license": "MIT",
   "keywords": [

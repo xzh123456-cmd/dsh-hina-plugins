@@ -36,7 +36,10 @@
 		newSession: 'data:audio/ogg;base64,__AUDIO_NEW__',
 		send: 'data:audio/ogg;base64,__AUDIO_SEND__',
 		close: 'data:audio/ogg;base64,__AUDIO_CLOSE__',
-		bgm: 'data:audio/ogg;base64,__AUDIO_BGM__',
+		bgm: [
+			'data:audio/ogg;base64,__AUDIO_BGM_1__',
+			'data:audio/ogg;base64,__AUDIO_BGM_2__',
+		],
 	}
 	const BOOT_MS = 2900
 	const TOKENS = {
@@ -680,6 +683,7 @@ html.hina-still::after { animation: none; }
 	}
 
 	const BGM_KEY = 'dsh-hina-theme:bgm'
+	const BGM_TRACK_KEY = 'dsh-hina-theme:bgm-track'
 
 	function readBgmFlag() {
 		try {
@@ -698,20 +702,42 @@ html.hina-still::after { animation: none; }
 		}
 	}
 
+	function readBgmTrack(count) {
+		try {
+			const value = Number.parseInt(window.localStorage.getItem(BGM_TRACK_KEY) || '', 10)
+			if (Number.isFinite(value) && value >= 0 && value < count) return value
+		} catch {
+			/* private mode */
+		}
+		return 0
+	}
+
+	function writeBgmTrack(index) {
+		try {
+			window.localStorage.setItem(BGM_TRACK_KEY, String(index))
+		} catch {
+			/* private mode */
+		}
+	}
+
 	/**
-	 * Background music with a live on/off switch.
+	 * Background music with a live on/off switch and a playlist.
 	 *
-	 * The switch is shared across plugins through `window.__dshHinaBgm` and the
-	 * `dsh-hina-bgm` event, so the desk pet can flip it from its context menu without
-	 * knowing anything about this bundle.
+	 * The switch and the playlist are shared across plugins through `window.__dshHinaBgm`
+	 * and the `dsh-hina-bgm` / `dsh-hina-bgm-track` events, so the desk pet can flip the
+	 * switch and skip to the next track from its context menu without knowing anything
+	 * about this bundle.
 	 */
 	function installBgm() {
 		if (typeof document === 'undefined' || typeof Audio !== 'function') return undefined
-		const source = VOICES.bgm
-		if (!source || source.indexOf('__AUDIO_BGM__') >= 0) return undefined
+		const playlist = (Array.isArray(VOICES.bgm) ? VOICES.bgm : [VOICES.bgm]).filter(
+			(entry) => typeof entry === 'string' && entry && entry.indexOf('__AUDIO_BGM') < 0
+		)
+		if (!playlist.length) return undefined
 
 		let enabled = readBgmFlag()
-		const audio = new Audio(source)
+		let track = readBgmTrack(playlist.length)
+		const audio = new Audio(playlist[track])
 		audio.loop = true
 		audio.preload = 'auto'
 		audio.volume = 0
@@ -766,15 +792,34 @@ html.hina-still::after { animation: none; }
 			}
 			ramp()
 		}
+		const announce = () => {
+			if (typeof window.dispatchEvent !== 'function') return
+			window.dispatchEvent(
+				new CustomEvent('dsh-hina-bgm:changed', {
+					detail: { enabled, track, tracks: playlist.length },
+				})
+			)
+		}
 		const setEnabled = (next, persist) => {
 			enabled = Boolean(next)
 			if (persist !== false) writeBgmFlag(enabled)
 			if (enabled) attempt()
 			else fadeOut()
-			if (typeof window.dispatchEvent === 'function') {
-				window.dispatchEvent(new CustomEvent('dsh-hina-bgm:changed', { detail: { enabled } }))
-			}
+			announce()
 			return enabled
+		}
+		const swapTo = (next, persist) => {
+			const count = playlist.length
+			const goal = ((Math.trunc(next) % count) + count) % count
+			window.clearInterval(fade)
+			track = goal
+			if (persist !== false) writeBgmTrack(track)
+			audio.volume = 0
+			audio.src = playlist[track]
+			audio.load()
+			if (enabled) attempt()
+			announce()
+			return track
 		}
 		const onVisibility = () => {
 			if (document.hidden) {
@@ -786,20 +831,39 @@ html.hina-still::after { animation: none; }
 		const onSwitch = (event) => {
 			if (event && event.detail && typeof event.detail.enabled === 'boolean') setEnabled(event.detail.enabled)
 		}
+		const onTrack = (event) => {
+			const detail = event && event.detail
+			if (!detail) return
+			if (typeof detail.index === 'number') swapTo(detail.index)
+			else if (typeof detail.delta === 'number') swapTo(track + detail.delta)
+		}
 
 		document.addEventListener('visibilitychange', onVisibility)
 		window.addEventListener('dsh-hina-bgm', onSwitch)
+		window.addEventListener('dsh-hina-bgm-track', onTrack)
 
 		/* Shared switch used by other plugins (the desk pet's context menu). */
 		const bridge = {
 			get enabled() {
 				return enabled
 			},
+			get track() {
+				return track
+			},
+			get tracks() {
+				return playlist.length
+			},
 			setEnabled(next) {
 				return setEnabled(next)
 			},
 			toggle() {
 				return setEnabled(!enabled)
+			},
+			next() {
+				return swapTo(track + 1)
+			},
+			setTrack(index) {
+				return swapTo(index)
 			},
 		}
 		window.__dshHinaBgm = bridge
@@ -811,6 +875,7 @@ html.hina-still::after { animation: none; }
 			window.clearInterval(fade)
 			document.removeEventListener('visibilitychange', onVisibility)
 			window.removeEventListener('dsh-hina-bgm', onSwitch)
+			window.removeEventListener('dsh-hina-bgm-track', onTrack)
 			document.removeEventListener('pointerdown', unlock, true)
 			document.removeEventListener('keydown', unlock, true)
 			if (window.__dshHinaBgm === bridge) delete window.__dshHinaBgm
